@@ -1,0 +1,23 @@
+No files changed, compilation skipped
+
+Ran 17 tests for test/AegisVault.t.sol:AegisVaultTest
+[PASS] test_BuyWithinCaps() (gas: 241749)
+[PASS] test_DailyCapRevertsAndResets() (gas: 479479)
+[PASS] test_DrawdownBlocksTradeWhenCrashed() (gas: 570780)
+[PASS] test_NonAgentCannotTrade() (gas: 41353)
+[PASS] test_NonOwnerCannotWithdraw() (gas: 34973)
+[PASS] test_NonWhitelistedPoolReverts() (gas: 89482)
+[PASS] test_NonWhitelistedTokenReverts() (gas: 589659)
+[PASS] test_OwnerCannotTrade() (gas: 39011)
+[PASS] test_PauseBlocksTrade() (gas: 300698)
+[PASS] test_PostTradeFreezeOnBadFill() (gas: 635848)
+[PASS] test_SellWithinCaps() (gas: 366647)
+[PASS] test_SingleTradeCapReverts() (gas: 106045)
+[PASS] test_SlippageReverts() (gas: 247797)
+[PASS] test_ValueMathFollowsPoolPrice() (gas: 415282)
+[PASS] test_ValueMathSwappedOrientation() (gas: 2867116)
+[PASS] test_WithdrawGoesToFixedAddress() (gas: 84661)
+[PASS] test_ZeroAmountReverts() (gas: 52923)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 17.47ms (5.17ms CPU time)
+
+Ran 1 test suite in 18.18ms (17.47ms CPU time): 17 tests passed, 0 failed, 0 skipped (17 total tests)
