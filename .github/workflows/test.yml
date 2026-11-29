@@ -17,13 +17,18 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
-          submodules: recursive
 
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
 
       - name: Show Forge version
         run: forge --version
+
+      # lib/ is not vendored in the repo (submodule gitlinks cannot be
+      # created through the GitHub API), so install the pinned deps here.
+      # Versions match foundry.lock: forge-std v1.17.0, OZ v5.7.0.
+      - name: Install dependencies
+        run: forge install --no-git foundry-rs/forge-std@v1.17.0 OpenZeppelin/openzeppelin-contracts@v5.7.0
 
       - name: Run Forge fmt
         run: forge fmt --check
