@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aegis Vault — Dashboard</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2em auto; padding: 0 1em; color: #222; }
+  h1 { font-size: 1.6em; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 1em; margin: 1em 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.5em; }
+  .stat b { display: block; font-size: 1.3em; }
+  .stat span { color: #666; font-size: 0.85em; }
+  .warn { color: #b00; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+  th, td { border-bottom: 1px solid #ddd; text-align: left; padding: 4px 6px; word-break: break-word; }
+  input[type=text] { width: 70%; padding: 6px; }
+  button { padding: 6px 12px; cursor: pointer; }
+  #chatLog { white-space: pre-wrap; background: #f6f6f6; padding: 0.8em; border-radius: 6px; min-height: 3em; }
+  .muted { color: #666; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<h1>🛡️ Aegis Vault — Dashboard</h1>
+<p class="muted">Risk-controlled trading vault: the AI proposes, the contract enforces.
+  Limits can only change via an owner-signed transaction — never from chat.</p>
+
+<div class="card">
+  <h2>Vault position</h2>
+  <div class="grid" id="stats"><p>Loading…</p></div>
+  <p id="stateLine" class="muted"></p>
+  <button onclick="refresh()">Refresh</button>
+</div>
+
+<div class="card">
+  <h2>Decision journal (hash-chained JSONL)</h2>
+  <table>
+    <thead><tr><th>Time (UTC)</th><th>Decision</th><th>Reason</th><th>Spot / TWAP / Fair</th><th>Executed</th><th>Tx</th></tr></thead>
+    <tbody id="journal"><tr><td colspan="6">Loading…</td></tr></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Chat</h2>
+  <p class="muted">Ask e.g. “what is the current position?” or “why was the last trade skipped?”
+    Asking to change a limit only returns a preview — nothing is applied.</p>
+  <input type="text" id="q" placeholder="Ask about the vault…" onkeydown="if(event.key==='Enter')ask()">
+  <button onclick="ask()">Ask</button>
+  <div id="chatLog"></div>
+</div>
+
+<script>
+async function refresh() {
+  try {
+    const s = await (await fetch('/api/status')).json();
+    if (s.error) { document.getElementById('stats').innerHTML = '<p class="warn">Error: ' + s.error + '</p>'; return; }
+    const stat = (label, val) => `<div class="stat"><b>${val}</b><span>${label}</span></div>`;
+    document.getElementById('stats').innerHTML =
+      stat('Vault value (USDT)', s.currentValueHuman.toFixed(2)) +
+      stat('Peak value (USDT)', s.peakValueHuman.toFixed(2)) +
+      stat('USDT balance', s.usdtBalanceHuman.toFixed(2)) +
+      stat('WBTC balance', s.wbtcBalanceHuman.toFixed(8)) +
+      stat('Daily spent / cap', s.dailySpentHuman.toFixed(2) + ' / ' + s.dailyCapHuman.toFixed(2)) +
+      stat('Max trade (bps)', s.maxTradeBps) +
+      stat('Max drawdown (bps)', s.maxDrawdownBps) +
+      stat('Spot / TWAP / Fair', [s.spot, s.twap, s.fair].map(v => v == null ? 'n/a' : Number(v).toFixed(2)).join(' / '));
+    document.getElementById('stateLine').textContent =
+      `Vault ${s.vault} · chain ${s.chainId} · frozen=${s.frozen} paused=${s.paused} · agent ${s.agent}` +
+      (s.frozen || s.paused ? '  ⚠ TRADING BLOCKED' : '');
+    const j = await (await fetch('/api/journal?limit=50')).json();
+    document.getElementById('journal').innerHTML = j.map(e =>
+      `<tr><td>${(e.timestamp||'').slice(0,19).replace('T',' ')}</td><td>${e.decision}</td>` +
+      `<td>${e.reason||''}</td><td>${[e.spot,e.twap,e.fair].map(v=>v==null?'n/a':Number(v).toFixed(2)).join(' / ')}</td>` +
+      `<td>${e.executed}</td><td>${e.txHash ? e.txHash.slice(0,12)+'…' : ''}</td></tr>`).join('') || '<tr><td colspan="6">No entries yet.</td></tr>';
+  } catch (err) { document.getElementById('stats').innerHTML = '<p class="warn">Fetch failed: ' + err + '</p>'; }
+}
+async function ask() {
+  const q = document.getElementById('q').value.trim();
+  if (!q) return;
+  const log = document.getElementById('chatLog');
+  log.textContent = 'Thinking…';
+  try {
+    const r = await fetch('/api/chat', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: q}) });
+    const d = await r.json();
+    log.textContent = d.answer + (d.preview ? '\n\nPreview (NOT applied): ' + JSON.stringify(d.preview) : '') + (d.previewNote ? '\n' + d.previewNote : '');
+  } catch (err) { log.textContent = 'Chat failed: ' + err; }
+}
+refresh();
+setInterval(refresh, 30000);
+</script>
+</body>
+</html>
