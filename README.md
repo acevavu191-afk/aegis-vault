@@ -3,6 +3,7 @@
 **HSK Chain Horizon Hackathon (Seoul) — Track 1: AI Agent Trading.**
 Solo entry. Submission deadline: **2026-12-03 12:00 CST**. Demo Day: 2026-12-05.
 Repository: https://github.com/acevavu191-afk/aegis-vault
+Demo video (Unlisted): https://www.youtube.com/watch?v=CYIjICELgMU
 
 An AI trading agent that can only *propose* trades. Every limit is enforced
 on-chain by the vault contract: single-trade cap, daily cap, drawdown freeze,
@@ -379,7 +380,7 @@ in the build sandbox.
 | Guard-only degraded mode | ✅ pass | dry-run + `llm_unavailable` rounds, nonce unchanged, no tx sent |
 | Dashboard + chat (no limit changes) | ✅ pass | smoke test above |
 | Real testnet deploy + trade | ✅ done | vault 0xe5A79D76… + 2 live trades on chain 133, journal verified |
-| Demo video | ⏸️ pending | script ready; user records from a live run |
+| Demo video | ✅ done | [YouTube (Unlisted)](https://www.youtube.com/watch?v=CYIjICELgMU), 119s, 1080p, uploaded Nov 29 |
 | Mainnet deploy | ⏸️ later | user-side step (Dec 2), never from here |
 | DoraHacks submission | ⏸️ pending | Dec 3 morning, after testnet deploy + video |
 
