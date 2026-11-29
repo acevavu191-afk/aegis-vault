@@ -141,6 +141,9 @@ aegis-vault/
 ### 1. Contracts — test
 
 ```bash
+# lib/ is not vendored in the repo; install the pinned deps first
+# (versions match foundry.lock: forge-std v1.17.0, OZ v5.7.0)
+forge install --no-git foundry-rs/forge-std@v1.17.0 OpenZeppelin/openzeppelin-contracts@v5.7.0
 forge test            # 17/17 pass
 ```
 
