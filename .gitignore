@@ -1,0 +1,31 @@
+# Compiler files
+cache/
+out/
+
+# Commonly ignored directories
+.logs/
+.ignore/
+
+# Ignores development broadcast logs
+!/broadcast
+/broadcast/*/31337/
+/broadcast/**/dry-run/
+
+# Docs
+docs/
+
+# Dotenv file
+.env
+.env.*
+!.env.example
+
+# Python agent
+.venv/
+__pycache__/
+*.pyc
+journal/*.jsonl
+!journal/.gitkeep
+
+# Terminal session recordings (may contain secrets on the command line)
+demo/raw/*.typescript
+demo/raw/*.timing
