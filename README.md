@@ -1,7 +1,7 @@
 # Aegis Vault — AI proposes, the contract disposes
 
 **HSK Chain Horizon Hackathon (Seoul) — Track 1: AI Agent Trading.**
-Solo entry. Submission deadline: **2026-12-03 12:00 CST**. Demo Day: 2026-12-10 15:00 CST.
+Solo entry. Submission deadline: **2026-12-03 12:00 CST**. Demo Day: **2026-12-05 11:00–19:30 KST** in Seoul (presentations 14:00–17:00 KST; online presentation allowed for participants based outside Korea; pitch schedule announced Dec 4; winners announced Dec 6).
 Repository: https://github.com/acevavu191-afk/aegis-vault
 Demo video (Unlisted): https://www.youtube.com/watch?v=CYIjICELgMU
 Mainnet vault (chain 177): `0x0d1846ABF005363f1A826aA4180cb8a74eB34F84` ([Blockscout](https://hsk.blockscout.com/address/0x0d1846ABF005363f1A826aA4180cb8a74eB34F84)) — deployed 2026-12-01, unfunded.
