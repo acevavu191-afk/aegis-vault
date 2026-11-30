@@ -233,8 +233,9 @@ the exact same three steps as `Deploy.s.sol` in `DEPLOY_MOCKS=false` mode:
 - Vault: `0x0d1846ABF005363f1A826aA4180cb8a74eB34F84`
   ([Blockscout](https://hsk.blockscout.com/address/0x0d1846ABF005363f1A826aA4180cb8a74eB34F84))
 - Deploy tx `0x962130ad1e81107ebfc28806b9f42a48f85e2e2190a3507143c21b6b1e8cb14f`
-  (block 30853829, gas 1,828,517, paid 0.916087017 HSK — baseFee was ~500 gwei,
-  not the ~5 gwei the runbook assumed, so the ~0.024 HSK estimate was ~38x low)
+  (block 30853829, gas 1,828,517, paid 0.917628883111221699 HSK per Blockscout —
+  baseFee was ~500 gwei, not the ~5 gwei the runbook assumed, so the ~0.024 HSK
+  estimate was ~38x low)
 - `setTokenAllowed` tx `0x89ac0167c198295efc7341282dcd952ccfa8895e11aa05ed51902f4dfa84fa12`
   (block 30853831); `setPoolAllowed` tx `0x1b5b7a7d2e09d6fc5bb371e3321cd37b114896f12208e43846bcfbdfa2fd3c3e`
   (block 30853835)
@@ -420,7 +421,7 @@ in the build sandbox.
 | Real testnet deploy + trade | ✅ done | vault 0xe5A79D76… + 2 live trades on chain 133, journal verified |
 | Demo video | ✅ done | [YouTube (Unlisted)](https://www.youtube.com/watch?v=CYIjICELgMU), 119s, 1080p, uploaded Nov 29 |
 | Mainnet deploy | ✅ done | vault 0x0d1846ABF005363f1A826aA4180cb8a74eB34F84 on chain 177, deploy tx 0x962130ad1e81107ebfc28806b9f42a48f85e2e2190a3507143c21b6b1e8cb14f, unfunded, 14 state checks pass (verified twice: execution machine + sandbox RPC) |
-| DoraHacks submission | ✅ submitted | Under Review (https://dorahacks.io/build/52525); mainnet vault address to be added to the BUIDL before the Dec 3 12:00 CST deadline |
+| DoraHacks submission | ✅ submitted | Active build (https://dorahacks.io/build/52525); mainnet vault address added to the BUIDL 2026-12-01, verified on the public page |
 
 ## License / originality
 
