@@ -1,9 +1,10 @@
 # Aegis Vault — AI proposes, the contract disposes
 
 **HSK Chain Horizon Hackathon (Seoul) — Track 1: AI Agent Trading.**
-Solo entry. Submission deadline: **2026-12-03 12:00 CST**. Demo Day: 2026-12-05.
+Solo entry. Submission deadline: **2026-12-03 12:00 CST**. Demo Day: 2026-12-10 15:00 CST.
 Repository: https://github.com/acevavu191-afk/aegis-vault
 Demo video (Unlisted): https://www.youtube.com/watch?v=CYIjICELgMU
+Mainnet vault (chain 177): `0x0d1846ABF005363f1A826aA4180cb8a74eB34F84` ([Blockscout](https://hsk.blockscout.com/address/0x0d1846ABF005363f1A826aA4180cb8a74eB34F84)) — deployed 2026-12-01, unfunded.
 
 An AI trading agent that can only *propose* trades. Every limit is enforced
 on-chain by the vault contract: single-trade cap, daily cap, drawdown freeze,
@@ -103,9 +104,11 @@ Mainnet (chain 177): Router02 `0x2c16f75b95Cf1390c328aB70e2CEE7f4b80bD8F3`,
 Factory `0x972cA9D1662F5e029cD18327D29026532E84c742`, QuoterV2
 `0x603f70466fDdbE3F238220B9a74FFF419a2BbFDD`, NPM
 `0xDF0A9b833Db0E4CeEa103A4408f3B68e7FC0cad5`, WHSK
-`0xB210D2120d57b758EE163cFfb43e73728c471Cf1`.
-USDT/WBTC mainnet addresses are **not** bundled — verify them on Blockscout
-before any mainnet use.
+`0xB210D2120d57b758EE163cFfb43e73728c471Cf1`, USDT (6dp)
+`0xF1B50eD67A9e2CC94Ad3c477779E2d4cBfFf9029`, WBTC (8dp)
+`0x6119CA49a79f5825C8B345F8d7aC36B272565b14`, USDT/WBTC 0.3% pool
+`0xd9EA2cE468957Ba49cCC38C4758Ed6ecD561449A` — all verified on mainnet,
+see §4.
 
 ## Repository layout
 
@@ -216,7 +219,38 @@ demo was also recorded: an agent `trade()` of 2,000 USDT reverted at
 gas estimation with `AegisVault: exceeds single-trade cap` (no
 on-chain failed tx).
 
-### 4. Run the agent
+### 4. Deploy to HSK mainnet (done 2026-12-01)
+
+Done 2026-12-01 (chain 177) from the user's own PC — never from this sandbox.
+The execution machine had no Foundry (`foundry.paradigm.xyz` throttled to
+~15 KB/s), so it deployed with solc-js 0.8.26 + ethers: compiled
+`src/AegisVault.sol` with OpenZeppelin 5.7.0 (same as `foundry.lock`),
+optimizer on / runs 200 / `viaIR: true`, `evmVersion: shanghai`, executing
+the exact same three steps as `Deploy.s.sol` in `DEPLOY_MOCKS=false` mode:
+`new AegisVault(...)` → `setTokenAllowed(WBTC, true)` →
+`setPoolAllowed(POOL, true)`, `FUND_AMOUNT=0`.
+
+- Vault: `0x0d1846ABF005363f1A826aA4180cb8a74eB34F84`
+  ([Blockscout](https://hsk.blockscout.com/address/0x0d1846ABF005363f1A826aA4180cb8a74eB34F84))
+- Deploy tx `0x962130ad1e81107ebfc28806b9f42a48f85e2e2190a3507143c21b6b1e8cb14f`
+  (block 30853829, gas 1,828,517, paid 0.916087017 HSK — baseFee was ~500 gwei,
+  not the ~5 gwei the runbook assumed, so the ~0.024 HSK estimate was ~38x low)
+- `setTokenAllowed` tx `0x89ac0167c198295efc7341282dcd952ccfa8895e11aa05ed51902f4dfa84fa12`
+  (block 30853831); `setPoolAllowed` tx `0x1b5b7a7d2e09d6fc5bb371e3321cd37b114896f12208e43846bcfbdfa2fd3c3e`
+  (block 30853835)
+- Caps as deployed: single-trade 10% (`maxTradeBps` 1000), daily cap
+  **1,000 USDT** (`dailyCap` 1000000000, tightened for the first mainnet run),
+  drawdown freeze 5% (`maxDrawdownBps` 500). Agent / withdraw / owner are all
+  the deployer `0x897c38D32BEA93fFB7E2Ca86B1aa673a04eA1E23`.
+- **Unfunded**: USDT balance 0, `currentValue()` 0, `frozen` false. Funding is
+  a separate decision — Gate.io has no HSK Chain network for USDT withdrawals,
+  so USDT cannot be moved on-chain that way.
+- Post-deploy state verified twice: once from the execution machine (14 checks)
+  and once from the Muse sandbox via direct RPC reads (receipts, code length
+  7,449 bytes, every getter, `factory.getPool` returns the allowlisted pool).
+- Addresses in `deployments-mainnet.json`.
+
+### 5. Run the agent
 
 ```bash
 cp .env.example .env   # fill VAULT/POOL/USDT/WBTC/ROUTER/QUOTER + AGENT_PRIVATE_KEY
@@ -241,7 +275,7 @@ DeepSeek, two ways (both documented, neither writes a key anywhere):
 
 Without either, the agent runs in degraded mode (`llm_unavailable` → skip).
 
-### 5. Dashboard
+### 6. Dashboard
 
 ```bash
 python -m agent.dashboard   # http://127.0.0.1:8000 (DASHBOARD_PORT)
@@ -357,9 +391,10 @@ chat "why was the last trade skipped?" answered from local state; chat
   deployment is gone and must be redeployed (the deploy script is
   deterministic — same deployer nonce sequence reproduces the same
   addresses on a fresh fork).
-- **No mainnet deploy from here, ever.** Mainnet deploy (Dec 2) is a
-  separate user-side step: he buys $5–10 HSK on Gate.io and withdraws it
-  himself. No real funds were touched anywhere in this build.
+- **Mainnet deploy done 2026-12-01 from the user's own PC (see §4).**
+  The sandbox never held the mainnet key. Gas was bought on Gate.io by the
+  user (12 HSK, 2026-11-29); the vault itself is unfunded, so no trading
+  funds were put at risk.
 
 ## Demo
 
@@ -384,8 +419,8 @@ in the build sandbox.
 | Dashboard + chat (no limit changes) | ✅ pass | smoke test above |
 | Real testnet deploy + trade | ✅ done | vault 0xe5A79D76… + 2 live trades on chain 133, journal verified |
 | Demo video | ✅ done | [YouTube (Unlisted)](https://www.youtube.com/watch?v=CYIjICELgMU), 119s, 1080p, uploaded Nov 29 |
-| Mainnet deploy | ⏸️ later | user-side step (Dec 2), never from here |
-| DoraHacks submission | ⏸️ pending | Dec 3 morning, after testnet deploy + video |
+| Mainnet deploy | ✅ done | vault 0x0d1846ABF005363f1A826aA4180cb8a74eB34F84 on chain 177, deploy tx 0x962130ad1e81107ebfc28806b9f42a48f85e2e2190a3507143c21b6b1e8cb14f, unfunded, 14 state checks pass (verified twice: execution machine + sandbox RPC) |
+| DoraHacks submission | ✅ submitted | Under Review (https://dorahacks.io/build/52525); mainnet vault address to be added to the BUIDL before the Dec 3 12:00 CST deadline |
 
 ## License / originality
 
