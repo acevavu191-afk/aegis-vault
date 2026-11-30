@@ -17,6 +17,7 @@ docs/
 # Dotenv file
 .env
 .env.*
+.env-*
 !.env.example
 
 # Python agent
