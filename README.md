@@ -249,6 +249,14 @@ the exact same three steps as `Deploy.s.sol` in `DEPLOY_MOCKS=false` mode:
 - Post-deploy state verified twice: once from the execution machine (14 checks)
   and once from the Muse sandbox via direct RPC reads (receipts, code length
   7,449 bytes, every getter, `factory.getPool` returns the allowlisted pool).
+- Agent dry-run on mainnet (2026-12-01, `--rounds 3 --dry-run`, read-only, no
+  key): connected chainId 177, read vault state (value 0, frozen false), pool
+  spot ~$59,124 with 5-min TWAP available, Gate.io fair price, and logged 3
+  hash-chained journal entries — all three skipped by the guard
+  (`signal_too_small`, deviation only 20–30 bps vs the 80 bps threshold), so
+  no trade was attempted and the LLM was not asked. The LLM decision path was
+  exercised on testnet (two live rounds); on mainnet the guards held first.
+  Journal kept locally (`journal/aegis-journal-mainnet.jsonl`, gitignored).
 - Addresses in `deployments-mainnet.json`.
 
 ### 5. Run the agent
@@ -421,6 +429,7 @@ in the build sandbox.
 | Real testnet deploy + trade | ✅ done | vault 0xe5A79D76… + 2 live trades on chain 133, journal verified |
 | Demo video | ✅ done | [YouTube (Unlisted)](https://www.youtube.com/watch?v=CYIjICELgMU), 119s, 1080p, uploaded Nov 29 |
 | Mainnet deploy | ✅ done | vault 0x0d1846ABF005363f1A826aA4180cb8a74eB34F84 on chain 177, deploy tx 0x962130ad1e81107ebfc28806b9f42a48f85e2e2190a3507143c21b6b1e8cb14f, unfunded, 14 state checks pass (verified twice: execution machine + sandbox RPC) |
+| Mainnet agent dry-run | ✅ done | 3 rounds 2026-12-01, read-only, no key; vault/pool/Gate reads + guards + hash-chained journal, all 3 skipped (deviation 20–30 bps < 80 bps threshold), no trade attempted |
 | DoraHacks submission | ✅ submitted | Active build (https://dorahacks.io/build/52525); mainnet vault address added to the BUIDL 2026-12-01, verified on the public page |
 
 ## License / originality
